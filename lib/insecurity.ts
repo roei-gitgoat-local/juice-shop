@@ -199,3 +199,16 @@ export const updateAuthenticatedUsers = () => (req: Request, res: Response, next
   }
   next()
 }
+
+// --- Injected for AI SAST testing ---
+export const generateResetToken = (email: string) => {
+  // Vulnerable: uses weak MD5 hash (same as `hash` above), no expiry, predictable token
+  const timestamp = Math.floor(Date.now() / 3600000) // rounds to hour — guessable
+  return hash(email + timestamp.toString())
+}
+
+export const verifyResetToken = (email: string, token: string) => {
+  // Vulnerable: timing-safe comparison not used, token is just MD5
+  const expected = generateResetToken(email)
+  return token === expected
+}

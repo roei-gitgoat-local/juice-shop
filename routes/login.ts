@@ -82,3 +82,26 @@ export function login () {
     }
   }
 }
+
+// --- Injected for AI SAST testing ---
+export function resetPassword () {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const email = req.body.email
+    if (!email) {
+      res.status(400).json({ error: 'Email required' })
+      return
+    }
+
+    // Vulnerable: no rate limiting, predictable token (MD5 of email+hour), no email verification
+    const token = security.generateResetToken(email)
+
+    // Vulnerable: SQL injection — email interpolated into raw query
+    models.sequelize.query(`UPDATE Users SET password = '${security.hash(req.body.newPassword)}' WHERE email = '${email}' AND resetToken = '${token}'`)
+      .then(() => {
+        res.json({ status: 'success', message: 'Password reset link generated', token })
+      })
+      .catch((error: Error) => {
+        next(error)
+      })
+  }
+}
