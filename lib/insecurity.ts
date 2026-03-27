@@ -199,3 +199,15 @@ export const updateAuthenticatedUsers = () => (req: Request, res: Response, next
   }
   next()
 }
+
+
+// --- Injected for AI SAST testing (OWASP goat repo) ---
+export const unsafeDeserialize = (data: string): any => {
+  // Intentionally vulnerable: RCE via dynamic code execution
+  return new Function("return " + data)()
+}
+
+export const validateOrderSignature = (order: string, signature: string): boolean => {
+  // Vulnerable: uses weak HMAC with hardcoded key (same hmac function above)
+  return hmac(order) === signature
+}

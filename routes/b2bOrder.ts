@@ -45,3 +45,30 @@ export function b2bOrder () {
     return new Date(new Date().getTime() + (14 * 24 * 60 * 60 * 1000)).toISOString()
   }
 }
+
+// --- Injected for AI SAST testing (OWASP goat repo) ---
+export function bulkImport () {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const orderData = req.body.orders as string
+    const signature = req.body.signature as string
+
+    if (!orderData || !signature) {
+      res.status(400).json({ error: 'orders and signature required' })
+      return
+    }
+
+    // Vulnerable: signature verification uses weak HMAC with hardcoded key
+    if (!security.validateOrderSignature(orderData, signature)) {
+      res.status(403).json({ error: 'Invalid signature' })
+      return
+    }
+
+    try {
+      // Vulnerable: unsafeDeserialize executes arbitrary code from user input
+      const orders = security.unsafeDeserialize(orderData)
+      res.json({ status: 'success', imported: orders.length })
+    } catch (error) {
+      next(error)
+    }
+  }
+}
