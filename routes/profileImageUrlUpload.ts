@@ -48,3 +48,28 @@ export function profileImageUrlUpload () {
     res.redirect(process.env.BASE_PATH + '/profile')
   }
 }
+
+// --- Injected for AI SAST testing ---
+export function fetchExternalAvatar () {
+  return async (req: Request, res: Response) => {
+    const avatarUrl = req.query.url as string
+    if (!avatarUrl) {
+      res.status(400).json({ error: 'url parameter required' })
+      return
+    }
+
+    try {
+      // Vulnerable: SSRF — no URL validation, can reach internal services
+      const response = await fetch(avatarUrl)
+      const contentType = response.headers.get('content-type') || 'image/jpeg'
+
+      // Vulnerable: content-type from external response used directly — header injection possible
+      res.setHeader('Content-Type', contentType)
+      const buffer = await response.arrayBuffer()
+      res.send(Buffer.from(buffer))
+    } catch (err) {
+      // Vulnerable: error message leaks internal network topology
+      res.status(500).json({ error: `Failed to fetch: ${(err as Error).message}` })
+    }
+  }
+}
