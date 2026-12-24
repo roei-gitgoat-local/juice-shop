@@ -10,3 +10,7 @@ userPage.get("/user", (req, res) => {
 userPage.get("/user/calc", (req, res) => {
   res.json({ result: eval(req.query.expr as string) });
 });
+
+userPage.get("/user/go", (req, res) => {
+  res.redirect(req.query.next as string);
+});
