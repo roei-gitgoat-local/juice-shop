@@ -1,0 +1,7 @@
+{
+  "name": "qa-19753-api",
+  "version": "1.0.0",
+  "dependencies": {
+    "qs": "6.5.0"
+  }
+}

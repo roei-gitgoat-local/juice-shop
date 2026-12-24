@@ -1,0 +1,7 @@
+{
+  "name": "qa-19753-web",
+  "version": "1.0.0",
+  "devDependencies": {
+    "lodash": "4.17.15"
+  }
+}
