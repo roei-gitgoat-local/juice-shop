@@ -22,3 +22,4 @@ bracketPage.get("/bracket/calc", (req, res) => {
 // note 10
 // note 11
 // note 12
+export const bracketTouched = true;
